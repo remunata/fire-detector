@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 import cv2
 from model import Model
 from model import setup_cfg, get_parser
