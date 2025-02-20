@@ -18,10 +18,15 @@ class Model:
     def predict_frame(self, frame):
         predictions = self.predictor(frame)
         predictions = predictions["instances"].to(torch.device("cpu"))
-        frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        vis_frame = self.visualizer.draw_instance_predictions(frame, predictions)
-        vis_frame = cv2.cvtColor(vis_frame.get_image(), cv2.COLOR_RGB2BGR)
-        return vis_frame
+        classes = predictions.pred_classes.tolist()
+
+        if 0 in classes:
+            frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+            vis_frame = self.visualizer.draw_instance_predictions(frame, predictions)
+            vis_frame = cv2.cvtColor(vis_frame.get_image(), cv2.COLOR_RGB2BGR)
+            return vis_frame, True
+        else:
+            return frame, False
 
 
 def get_parser():

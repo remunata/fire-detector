@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 
 class Worker(QObject):
     frameCaptured = pyqtSignal(object)
+    firePredicted = pyqtSignal(bool)
 
     def __init__(self, cfg):
         super().__init__()
@@ -31,8 +32,9 @@ class Worker(QObject):
         while self.running:
             res, frame = cap.read()
             if res:
-                frame = self.model.predict_frame(frame)
+                frame, fire = self.model.predict_frame(frame)
                 self.frameCaptured.emit(frame)
+                self.firePredicted.emit(fire)
             else:
                 break
         cap.release()
@@ -49,6 +51,7 @@ class MainWindow(QMainWindow):
         self.worker = Worker(cfg)
         self.worker.moveToThread(self.thread)
         self.worker.frameCaptured.connect(self.process_frame)
+        self.worker.firePredicted.connect(self.append_history)
         self.thread.started.connect(self.worker.run)
         self.thread.start()
 
@@ -66,9 +69,13 @@ class MainWindow(QMainWindow):
         self.graphicsView.setScene(self.scene)
         self.scenePixmapItem = None
 
+        self.count = 0
+        self.history = QLabel(f"{self.count} frame(s) contained fire.")
+
         layout = QVBoxLayout()
         layout.addWidget(self.label)
         layout.addWidget(self.graphicsView)
+        layout.addWidget(self.history)
 
         container = QWidget()
         container.setLayout(layout)
@@ -94,6 +101,11 @@ class MainWindow(QMainWindow):
             )
         else:
             self.scenePixmapItem.setPixmap(pixmap)
+
+    def append_history(self, fire):
+        if fire:
+            self.count = self.count + 1
+            self.history.setText(f"{self.count} frame(s) contained fire.")
 
     def stop_camera(self):
         self.worker.stop()
