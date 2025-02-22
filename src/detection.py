@@ -1,12 +1,8 @@
-#!/usr/bin/env python3
-
 import cv2
 from model import Model
-from model import setup_cfg, get_parser
-from PyQt6.QtCore import Qt, QObject, QThread, pyqtSignal, QSize
+from PyQt6.QtCore import Qt, QObject, QThread, pyqtSignal
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import (
-    QApplication,
     QMainWindow,
     QGraphicsView,
     QGraphicsScene,
@@ -21,9 +17,9 @@ class Worker(QObject):
     frameCaptured = pyqtSignal(object)
     firePredicted = pyqtSignal(bool)
 
-    def __init__(self, cfg):
+    def __init__(self, cfg_path, weight_path):
         super().__init__()
-        self.model = Model(cfg)
+        self.model = Model(cfg_path, weight_path)
         self.running = False
 
     def run(self):
@@ -43,26 +39,12 @@ class Worker(QObject):
         self.running = False
 
 
-class MainWindow(QMainWindow):
-    def __init__(self, cfg):
+class Detection(QMainWindow):
+    def __init__(self):
         super().__init__()
-
-        self.thread = QThread()
-        self.worker = Worker(cfg)
-        self.worker.moveToThread(self.thread)
-        self.worker.frameCaptured.connect(self.process_frame)
-        self.worker.firePredicted.connect(self.append_history)
-        self.thread.started.connect(self.worker.run)
-        self.thread.start()
-
-        self.setWindowTitle("Fire Detector")
-        self.setMinimumSize(QSize(1067, 800))
-
-        self.label = QLabel("Fire Detection using Mask R-CNN")
-        font = self.label.font()
-        font.setPointSize(24)
-        self.label.setFont(font)
+        self.label = QLabel("Fire Detection with Mask R-CNN")
         self.label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.label.setStyleSheet("font-size: 24px; font-weight: 600;")
 
         self.graphicsView = QGraphicsView()
         self.scene = QGraphicsScene()
@@ -71,16 +53,26 @@ class MainWindow(QMainWindow):
 
         self.count = 0
         self.history = QLabel(f"{self.count} frame(s) contained fire.")
+        self.history.setStyleSheet("font-size: 16px;")
 
-        layout = QVBoxLayout()
-        layout.addWidget(self.label)
-        layout.addWidget(self.graphicsView)
-        layout.addWidget(self.history)
+        self.layout = QVBoxLayout()
+        self.layout.addWidget(self.label)
+        self.layout.addWidget(self.graphicsView)
+        self.layout.addWidget(self.history)
 
-        container = QWidget()
-        container.setLayout(layout)
+        self.container = QWidget()
+        self.container.setLayout(self.layout)
 
-        self.setCentralWidget(container)
+        self.setCentralWidget(self.container)
+
+    def start_runtime(self, cfg_path, weight_path):
+        self.worker = Worker(cfg_path, weight_path)
+        self.thread = QThread()
+        self.worker.moveToThread(self.thread)
+        self.worker.frameCaptured.connect(self.process_frame)
+        self.worker.firePredicted.connect(self.append_history)
+        self.thread.started.connect(self.worker.run)
+        self.thread.start()
 
     def process_frame(self, frame):
         image = QImage(
@@ -106,19 +98,11 @@ class MainWindow(QMainWindow):
         if fire:
             self.count = self.count + 1
             self.history.setText(f"{self.count} frame(s) contained fire.")
+            self.container.setStyleSheet("background-color: red;")
+        else:
+            self.container.setStyleSheet("")
 
-    def stop_camera(self):
+    def stop_runtime(self):
         self.worker.stop()
         self.thread.quit()
         self.thread.wait()
-
-
-if __name__ == "__main__":
-    args = get_parser().parse_args()
-    cfg = setup_cfg(args)
-
-    app = QApplication([])
-    window = MainWindow(cfg)
-    window.show()
-    app.exec()
-    window.stop_camera()
