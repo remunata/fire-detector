@@ -52,7 +52,7 @@ class Detection(QMainWindow):
         self.scenePixmapItem = None
 
         self.count = 0
-        self.history = QLabel(f"{self.count} frame(s) contained fire.")
+        self.history = QLabel(f"{self.count} frame(s) detected as fire.")
         self.history.setStyleSheet("font-size: 16px;")
 
         self.layout = QVBoxLayout()
@@ -99,7 +99,7 @@ class Detection(QMainWindow):
     def append_history(self, fire):
         if fire:
             self.count = self.count + 1
-            self.history.setText(f"{self.count} frame(s) contained fire.")
+            self.history.setText(f"{self.count} frame(s) detected as fire.")
             self.container.setStyleSheet("background-color: red;")
         else:
             self.container.setStyleSheet("")
