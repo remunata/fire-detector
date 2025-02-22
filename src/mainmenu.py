@@ -93,12 +93,14 @@ class MainMenu(QMainWindow):
 
     def browse_config(self):
         filename, _ = QFileDialog.getOpenFileName(
-            self, "Single File", QDir.homePath(), "*.yaml"
+            self, "Browse Model Config File", QDir.homePath(), "*.yaml"
         )
-        self.config_line.setText(filename)
+        if filename:
+            self.config_line.setText(filename)
 
     def browse_weights(self):
         filename, _ = QFileDialog.getOpenFileName(
-            self, "Single File", QDir.homePath(), "*.pth"
+            self, "Browse Model Weight File", QDir.homePath(), "*.pth"
         )
-        self.weight_line.setText(filename)
+        if filename:
+            self.weight_line.setText(filename)
