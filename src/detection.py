@@ -59,9 +59,11 @@ class Detection(QMainWindow):
         self.layout.addWidget(self.label)
         self.layout.addWidget(self.graphicsView)
         self.layout.addWidget(self.history)
+        self.layout.setSpacing(20)
 
         self.container = QWidget()
         self.container.setLayout(self.layout)
+        self.container.setContentsMargins(20, 20, 20, 20)
 
         self.setCentralWidget(self.container)
 

@@ -23,7 +23,7 @@ class MainWindow(QMainWindow):
         self.show()
 
     def run_detection(self):
-        self.setGeometry(100, 100, 1067, 800)
+        self.setGeometry(100, 100, 1067, 900)
         self.widgets.setCurrentIndex(1)
 
         cfg_path = self.main.config_line.text()
