@@ -26,6 +26,7 @@
         matplotlib
         jupyter
         pyqt6
+        python-dotenv
       ];
 
       shellHook = ''
