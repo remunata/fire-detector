@@ -1,11 +1,14 @@
 from detectron2.config import get_cfg
-from detectron2.data import build_detection_test_loader
+from detectron2.data import build_detection_test_loader, DatasetCatalog
 from detectron2.data.datasets import register_coco_instances
 from detectron2.engine.defaults import DefaultPredictor
 from detectron2.evaluation import COCOEvaluator, inference_on_dataset
 
 
 def register_dataset(dataset_dir):
+    if "fire_eval" in DatasetCatalog.list():
+        DatasetCatalog.remove("fire_eval")
+
     register_coco_instances(
         "fire_eval", {}, f"{dataset_dir}/annotation.json", f"{dataset_dir}"
     )

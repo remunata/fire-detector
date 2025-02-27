@@ -1,3 +1,4 @@
+import os
 from PyQt6.QtCore import Qt, QDir, QObject, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
     QMainWindow,
@@ -10,6 +11,7 @@ from PyQt6.QtWidgets import (
     QWidget,
     QFileDialog,
     QMessageBox,
+    QComboBox,
 )
 from model_eval import coco_evaluation
 
@@ -28,12 +30,47 @@ class Worker(QObject):
         self.finished.emit(result)
 
 
+class ModelDropdown(QWidget):
+    def __init__(self):
+        super().__init__()
+
+        self.model = QComboBox()
+        self.model.addItem("ResNet50 | 1000 Proposals | LR: 5e-4")
+        self.model.addItem("ResNet50 | 1000 Proposals | LR: 8e-4")
+        self.model.addItem("ResNet50 | 1000 Proposals | LR: 25e-5")
+
+        self.model.addItem("ResNet50 | 2000 Proposals | LR: 5e-4")
+        self.model.addItem("ResNet50 | 2000 Proposals | LR: 8e-4")
+        self.model.addItem("ResNet50 | 2000 Proposals | LR: 25e-5")
+
+        self.model.addItem("ResNet101 | 1000 Proposals | LR: 5e-4")
+        self.model.addItem("ResNet101 | 1000 Proposals | LR: 8e-4")
+        self.model.addItem("ResNet101 | 1000 Proposals | LR: 25e-5")
+
+        self.model.addItem("ResNet101 | 2000 Proposals | LR: 5e-4")
+        self.model.addItem("ResNet101 | 2000 Proposals | LR: 8e-4")
+        self.model.addItem("ResNet101 | 2000 Proposals | LR: 25e-5")
+
+        self.weight = QComboBox()
+        self.weight.addItem("500 Iterations")
+        self.weight.addItem("1000 Iterations")
+        self.weight.addItem("2000 Iterations")
+
+        self.layout = QHBoxLayout(self)
+        self.layout.addWidget(self.model)
+        self.layout.addWidget(self.weight)
+        self.layout.setStretch(0, 1)
+        self.setStyleSheet("QComboBox { padding: 5px 10px; }")
+
+
 class Evaluation(QMainWindow):
     def __init__(self):
         super().__init__()
         self.label = QLabel("Mask R-CNN Evaluation")
         self.label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         self.label.setStyleSheet("font-size: 24px; font-weight: 600;")
+
+        self.model_dropdown = ModelDropdown()
 
         self.dataset_line = QLineEdit()
         self.dataset_line.setPlaceholderText("Enter dataset directory path")
@@ -51,6 +88,7 @@ class Evaluation(QMainWindow):
         self.start_btn.clicked.connect(self.start_evaluation)
 
         self.util_layout = QVBoxLayout()
+        self.util_layout.addWidget(self.model_dropdown)
         self.util_layout.addWidget(self.dataset_container)
         self.util_layout.addWidget(self.start_btn)
 
@@ -61,10 +99,14 @@ class Evaluation(QMainWindow):
         self.output_box.setReadOnly(True)
         self.output_box.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
+        self.back_btn = QPushButton("Back to Main Menu")
+        self.setStyleSheet("font-weight: 500;")
+
         self.layout = QVBoxLayout()
         self.layout.addWidget(self.label)
         self.layout.addWidget(self.util_container)
         self.layout.addWidget(self.output_box)
+        self.layout.addWidget(self.back_btn)
         self.layout.setSpacing(20)
 
         self.container = QWidget()
@@ -84,6 +126,20 @@ class Evaluation(QMainWindow):
         if directory:
             self.dataset_line.setText(directory)
 
+    def get_model_cfg(self):
+        idx = self.model_dropdown.model.currentIndex()
+        weight_idx = self.model_dropdown.weight.currentIndex()
+
+        idx = f"MODEL_{idx}"
+        model_dir = os.environ[idx]
+
+        WEIGHTS = ["0000499", "0000999", "final"]
+        weight = f"model_{WEIGHTS[weight_idx]}.pth"
+
+        cfg_path = os.path.join(model_dir, "config.yaml")
+        weight_path = os.path.join(model_dir, weight)
+        return cfg_path, weight_path
+
     def start_evaluation(self):
         dataset_dir = self.dataset_line.text()
         if not dataset_dir:
@@ -97,7 +153,8 @@ class Evaluation(QMainWindow):
         self.start_btn.setEnabled(False)
         self.output_box.setText("Running...")
 
-        self.worker = Worker(self.cfg_path, self.weight_path, dataset_dir)
+        cfg_path, weight_path = self.get_model_cfg()
+        self.worker = Worker(cfg_path, weight_path, dataset_dir)
         self.thread = QThread()
         self.worker.moveToThread(self.thread)
         self.worker.finished.connect(self.show_result)
@@ -111,3 +168,12 @@ class Evaluation(QMainWindow):
         ap = result["AP"]
         display = f"AP50\t: {ap50}\nAP75\t: {ap75}\nAP\t: {ap}"
         self.output_box.setText(display)
+        self.stop_worker()
+
+    def stop_worker(self):
+        self.thread.quit()
+        self.thread.wait()
+        self.start_btn.setEnabled(True)
+
+        self.worker.deleteLater()
+        self.thread.deleteLater()

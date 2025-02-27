@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 
 import sys
+from dotenv import load_dotenv
 from detection import Detection
 from evaluation import Evaluation
 from mainmenu import MainMenu
-from PyQt6.QtWidgets import QApplication, QMainWindow, QStackedWidget, QMessageBox
+from PyQt6.QtWidgets import QApplication, QMainWindow, QStackedWidget
 
 
 class MainWindow(QMainWindow):
@@ -23,40 +24,46 @@ class MainWindow(QMainWindow):
         self.main.detection_btn.clicked.connect(self.run_detection)
         self.main.evaluation_btn.clicked.connect(self.run_evaluation)
 
+        self.detection.back_btn.clicked.connect(self.back_to_menu)
+        self.evaluation.back_btn.clicked.connect(self.back_to_menu)
+
         self.setCentralWidget(self.widgets)
+        self.center()
         self.show()
 
-    def show_warning(self):
-        msg_box = QMessageBox(self)
-        msg_box.setText("Please fill all the required forms!")
-        msg_box.setIcon(QMessageBox.Icon.Warning)
-        msg_box.setStandardButtons(QMessageBox.StandardButton.Ok)
-        msg_box.exec()
+    def center(self):
+        screen = self.screen().geometry()
+        size = self.geometry()
+
+        x = (screen.width() - size.width()) // 2
+        y = (screen.height() - size.height()) // 2
+
+        self.move(x, y)
 
     def run_detection(self):
-        cfg_path = self.main.config_line.text()
-        weight_path = self.main.weight_line.text()
+        self.resize(1067, 900)
+        self.center()
 
-        if not cfg_path or not weight_path:
-            self.show_warning()
-        else:
-            self.setGeometry(100, 100, 1067, 900)
-            self.widgets.setCurrentIndex(1)
-            self.detection.start_runtime(cfg_path, weight_path)
+        self.widgets.setCurrentIndex(1)
+        self.detection.start_runtime()
 
     def run_evaluation(self):
-        cfg_path = self.main.config_line.text()
-        weight_path = self.main.weight_line.text()
+        self.resize(800, 500)
+        self.center()
+        self.widgets.setCurrentIndex(2)
 
-        if not cfg_path or not weight_path:
-            self.show_warning()
-        else:
-            self.widgets.setCurrentIndex(2)
-            self.evaluation.set_model_cfg(cfg_path, weight_path)
+    def back_to_menu(self):
+        self.widgets.setCurrentIndex(0)
+        self.resize(650, 500)
+        self.adjustSize()
+        self.center()
 
 
 if __name__ == "__main__":
+    load_dotenv()
     app = QApplication(sys.argv)
     window = MainWindow()
     app.exec()
-    window.detection.stop_runtime()
+
+    if hasattr(window.detection, "worker") and window.detection.worker._is_running:
+        window.detection.stop_runtime()
