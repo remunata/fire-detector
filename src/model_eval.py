@@ -25,7 +25,7 @@ def coco_evaluation(cfg_path, weight_path, dataset_dir):
 
     predictor = DefaultPredictor(cfg)
     data_loader = build_detection_test_loader(cfg, "fire_eval")
-    evaluator = COCOEvaluator("fire_eval", output_dir="./output")
+    evaluator = COCOEvaluator("fire_eval")
 
     result = inference_on_dataset(predictor.model, data_loader, evaluator)
 
