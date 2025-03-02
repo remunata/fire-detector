@@ -35,5 +35,7 @@ class MainMenu(QMainWindow):
         self.btn_layout.addWidget(self.detection_btn)
         self.btn_layout.addWidget(self.evaluation_btn)
 
-        self.title.setStyleSheet("font-size: 24px; font-weight: 600;")
-        self.btn_container.setStyleSheet("font-size: 18px; padding: 6px 0px")
+        self.title.setStyleSheet("QLabel {font-size: 24px; font-weight: 600;}")
+        self.btn_container.setStyleSheet(
+            "QPushButton {font-size: 18px; padding: 6px 0px}"
+        )

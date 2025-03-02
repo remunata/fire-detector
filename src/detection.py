@@ -74,7 +74,9 @@ class Detection(QMainWindow):
 
         self.back_btn = QPushButton("Back to Main Menu")
         self.back_btn.clicked.connect(self.stop_runtime)
-        self.back_btn.setStyleSheet("padding: 5px 10px; font-weight: 500")
+        self.back_btn.setStyleSheet(
+            "padding: 5px 10px; font-weight: 500; font-size: 16px;"
+        )
 
         self.bottom_layout = QHBoxLayout()
         self.bottom_layout.addWidget(self.history)

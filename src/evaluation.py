@@ -60,7 +60,7 @@ class ModelDropdown(QWidget):
         self.layout.addWidget(self.model)
         self.layout.addWidget(self.weight)
         self.layout.setStretch(0, 1)
-        self.setStyleSheet("QComboBox { padding: 5px 10px; }")
+        self.setStyleSheet("QComboBox { font-size: 16px; padding: 5px 10px; }")
 
 
 class Evaluation(QMainWindow):
@@ -68,14 +68,16 @@ class Evaluation(QMainWindow):
         super().__init__()
         self.label = QLabel("Mask R-CNN Evaluation")
         self.label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        self.label.setStyleSheet("font-size: 24px; font-weight: 600;")
+        self.label.setStyleSheet("QLabel {font-size: 24px; font-weight: 600;}")
 
         self.model_dropdown = ModelDropdown()
 
         self.dataset_line = QLineEdit()
         self.dataset_line.setPlaceholderText("Enter dataset directory path")
+        self.dataset_line.setStyleSheet("QLineEdit { font-size: 16px; }")
         self.dataset_btn = QPushButton("Browse")
         self.dataset_btn.clicked.connect(self.browse_dataset)
+        self.dataset_btn.setStyleSheet("QPushButton { padding: 6px 10px; }")
 
         self.dataset_layout = QHBoxLayout()
         self.dataset_layout.addWidget(self.dataset_line)
@@ -100,7 +102,7 @@ class Evaluation(QMainWindow):
         self.output_box.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
         self.back_btn = QPushButton("Back to Main Menu")
-        self.setStyleSheet("font-weight: 500;")
+        self.setStyleSheet("QPushButton {font-weight: 500;}")
 
         self.layout = QVBoxLayout()
         self.layout.addWidget(self.label)
@@ -114,6 +116,7 @@ class Evaluation(QMainWindow):
         self.container.setContentsMargins(20, 20, 20, 20)
 
         self.setCentralWidget(self.container)
+        self.container.setStyleSheet("QPushButton {font-size: 16px; padding: 6px 0px;}")
 
     def set_model_cfg(self, cfg_path, weight_path):
         self.cfg_path = cfg_path
