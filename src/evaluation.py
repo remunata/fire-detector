@@ -171,7 +171,11 @@ class Evaluation(QMainWindow):
         ap75 = segm["AP75"]
         ap = segm["AP"]
         m_iou = result["m_iou"]
-        display = f"AP50\t: {ap50}\nAP75\t: {ap75}\nAP\t: {ap}\n\nMean IoU\t: {m_iou}"
+        display = (
+            "AP50\t: {:.2f}\nAP75\t: {:.2f}\nAP\t: {:.2f}\n\nMean IoU\t: {:.5f}".format(
+                ap50, ap75, ap, m_iou
+            )
+        )
         self.output_box.setText(display)
         self.stop_worker()
 
