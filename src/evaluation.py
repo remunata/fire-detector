@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QComboBox,
 )
-from model_eval import coco_evaluation
+from evaluator import evaluate_model
 
 
 class Worker(QObject):
@@ -26,7 +26,7 @@ class Worker(QObject):
         self.dataset_dir = dataset_dir
 
     def run(self):
-        result = coco_evaluation(self.cfg_path, self.weight_path, self.dataset_dir)
+        result = evaluate_model(self.cfg_path, self.weight_path, self.dataset_dir)
         self.finished.emit(result)
 
 
@@ -100,6 +100,7 @@ class Evaluation(QMainWindow):
         self.output_box = QTextEdit()
         self.output_box.setReadOnly(True)
         self.output_box.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.output_box.setStyleSheet("QTextEdit {font-size: 16px;}")
 
         self.back_btn = QPushButton("Back to Main Menu")
         self.setStyleSheet("QPushButton {font-weight: 500;}")
@@ -165,11 +166,12 @@ class Evaluation(QMainWindow):
         self.thread.start()
 
     def show_result(self, result):
-        result = result["segm"]
-        ap50 = result["AP50"]
-        ap75 = result["AP75"]
-        ap = result["AP"]
-        display = f"AP50\t: {ap50}\nAP75\t: {ap75}\nAP\t: {ap}"
+        segm = result["segm"]
+        ap50 = segm["AP50"]
+        ap75 = segm["AP75"]
+        ap = segm["AP"]
+        m_iou = result["m_iou"]
+        display = f"AP50\t: {ap50}\nAP75\t: {ap75}\nAP\t: {ap}\n\nMean IoU\t: {m_iou}"
         self.output_box.setText(display)
         self.stop_worker()
 
