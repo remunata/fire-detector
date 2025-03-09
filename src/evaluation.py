@@ -119,10 +119,6 @@ class Evaluation(QMainWindow):
         self.setCentralWidget(self.container)
         self.container.setStyleSheet("QPushButton {font-size: 16px; padding: 6px 0px;}")
 
-    def set_model_cfg(self, cfg_path, weight_path):
-        self.cfg_path = cfg_path
-        self.weight_path = weight_path
-
     def browse_dataset(self):
         directory = QFileDialog.getExistingDirectory(
             self, "Select Dataset Directory", QDir.homePath()
