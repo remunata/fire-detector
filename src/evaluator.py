@@ -40,13 +40,15 @@ class Evaluator(DatasetEvaluator):
         coco_api = self._coco_api
 
         ious = self.compute_ious(predictions, coco_api)
-        m_iou = ious.numpy().mean()
+        m_iou = ious.mean().item()
 
         self._results = OrderedDict()
         self._results["m_iou"] = m_iou
         return self._results
 
     def compute_ious(self, predictions, coco_api):
+        result = []
+
         for prediction in predictions:
             ann_ids = coco_api.getAnnIds(imgIds=prediction["image_id"])
             anno = coco_api.loadAnns(ann_ids)
@@ -62,8 +64,10 @@ class Evaluator(DatasetEvaluator):
                 continue
 
             ious = pairwise_iou(prediction["boxes"], gt_boxes)
+            result.append(ious.flatten())
 
-        return ious
+        result = torch.cat(result, dim=0)
+        return result
 
 
 def register_dataset(dataset_dir):
