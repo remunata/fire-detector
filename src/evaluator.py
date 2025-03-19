@@ -3,11 +3,12 @@ import torch
 import contextlib
 from collections import OrderedDict
 from pycocotools.coco import COCO
+from detectron2.checkpoint import DetectionCheckpointer
 from detectron2.config import get_cfg
 from detectron2.evaluation import DatasetEvaluator
 from detectron2.data import MetadataCatalog, DatasetCatalog, build_detection_test_loader
 from detectron2.data.datasets import register_coco_instances
-from detectron2.engine.defaults import DefaultPredictor
+from detectron2.modeling import build_model
 from detectron2.structures import BoxMode, Boxes, pairwise_iou
 from detectron2.utils.file_io import PathManager
 from detectron2.evaluation import COCOEvaluator, inference_on_dataset, DatasetEvaluators
@@ -85,16 +86,19 @@ def evaluate_model(cfg_path, weight_path, dataset_dir):
     cfg = get_cfg()
     cfg.merge_from_file(cfg_path)
     cfg.MODEL.WEIGHTS = weight_path
-    cfg.MODEL.DEVICE = "cuda"
     cfg.freeze()
 
-    predictor = DefaultPredictor(cfg)
+    model = build_model(cfg)
+    model.eval()
+    checkpointer = DetectionCheckpointer(model)
+    checkpointer.load(weight_path)
+
     data_loader = build_detection_test_loader(cfg, "fire_eval")
 
     coco_evaluator = COCOEvaluator("fire_eval", tasks=["segm"])
     iou_evaluator = Evaluator("fire_eval")
     evaluators = DatasetEvaluators([coco_evaluator, iou_evaluator])
 
-    result = inference_on_dataset(predictor.model, data_loader, evaluators)
+    result = inference_on_dataset(model, data_loader, evaluators)
 
     return result
