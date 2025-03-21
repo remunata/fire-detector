@@ -1,20 +1,22 @@
 import os
 import sys
+
 import cv2
-from model import Model
-from PyQt6.QtCore import Qt, QObject, QThread, pyqtSignal
+from PyQt6.QtCore import QObject, Qt, QThread, pyqtSignal
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import (
-    QMainWindow,
-    QGraphicsView,
-    QGraphicsScene,
     QGraphicsPixmapItem,
-    QLabel,
-    QPushButton,
+    QGraphicsScene,
+    QGraphicsView,
     QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
+
+from model import Model
 
 
 class Worker(QObject):

@@ -1,11 +1,5 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (
-    QMainWindow,
-    QWidget,
-    QVBoxLayout,
-    QLabel,
-    QPushButton,
-)
+from PyQt6.QtWidgets import QLabel, QMainWindow, QPushButton, QVBoxLayout, QWidget
 
 
 class MainMenu(QMainWindow):

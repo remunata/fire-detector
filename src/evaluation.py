@@ -1,18 +1,20 @@
 import os
-from PyQt6.QtCore import Qt, QDir, QObject, QThread, pyqtSignal
+
+from PyQt6.QtCore import QDir, QObject, Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import (
-    QMainWindow,
-    QLabel,
-    QTextEdit,
-    QLineEdit,
-    QPushButton,
-    QVBoxLayout,
-    QHBoxLayout,
-    QWidget,
-    QFileDialog,
-    QMessageBox,
     QComboBox,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
 )
+
 from evaluator import evaluate_model
 
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 
 import sys
+
 from dotenv import load_dotenv
+from PyQt6.QtWidgets import QApplication, QMainWindow, QStackedWidget
+
 from detection import Detection
 from evaluation import Evaluation
 from mainmenu import MainMenu
-from PyQt6.QtWidgets import QApplication, QMainWindow, QStackedWidget
 
 
 class MainWindow(QMainWindow):

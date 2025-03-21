@@ -1,17 +1,22 @@
-import io
-import torch
 import contextlib
+import io
 from collections import OrderedDict
-from pycocotools.coco import COCO
+
+import torch
 from detectron2.checkpoint import DetectionCheckpointer
 from detectron2.config import get_cfg
-from detectron2.evaluation import DatasetEvaluator
-from detectron2.data import MetadataCatalog, DatasetCatalog, build_detection_test_loader
+from detectron2.data import DatasetCatalog, MetadataCatalog, build_detection_test_loader
 from detectron2.data.datasets import register_coco_instances
+from detectron2.evaluation import (
+    COCOEvaluator,
+    DatasetEvaluator,
+    DatasetEvaluators,
+    inference_on_dataset,
+)
 from detectron2.modeling import build_model
-from detectron2.structures import BoxMode, Boxes, pairwise_iou
+from detectron2.structures import Boxes, BoxMode, pairwise_iou
 from detectron2.utils.file_io import PathManager
-from detectron2.evaluation import COCOEvaluator, inference_on_dataset, DatasetEvaluators
+from pycocotools.coco import COCO
 
 
 class Evaluator(DatasetEvaluator):
