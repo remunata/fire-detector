@@ -9,7 +9,7 @@ class MainMenu(QMainWindow):
 
     def create_ui(self):
         self.container = QWidget()
-        self.container.setMinimumWidth(650)
+        self.container.setMinimumWidth(800)
         self.setCentralWidget(self.container)
         self.main_layout = QVBoxLayout(self.container)
         self.main_layout.setContentsMargins(80, 80, 80, 80)
