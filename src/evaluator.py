@@ -69,8 +69,27 @@ class Evaluator(DatasetEvaluator):
             if len(gt_boxes) == 0 or len(predictions) == 0:
                 continue
 
-            ious = pairwise_iou(prediction["boxes"], gt_boxes)
-            result.append(ious.flatten())
+            overlaps = pairwise_iou(prediction["boxes"], gt_boxes)
+
+            _gt_overlaps = torch.zeros(len(gt_boxes))
+            for j in range(min(len(predictions), len(gt_boxes))):
+                # find which box maximally covers each gt box
+                # and get the iou amount of coverage for each gt box
+                max_overlaps, argmax_overlaps = overlaps.max(dim=0)
+
+                # find which gt box is 'best' covered (i.e. 'best' = most iou)
+                gt_ovr, gt_ind = max_overlaps.max(dim=0)
+                assert gt_ovr >= 0
+                # find the box that covers the best covered gt box
+                box_ind = argmax_overlaps[gt_ind]
+                # record the iou coverage of this gt box
+                _gt_overlaps[j] = overlaps[box_ind, gt_ind]
+                assert _gt_overlaps[j] == gt_ovr
+                # mark the box and the gt box as used
+                overlaps[box_ind, :] = -1
+                overlaps[:, gt_ind] = -1
+
+            result.append(_gt_overlaps.flatten())
 
         result = torch.cat(result, dim=0)
         return result
